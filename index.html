@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ailab Library - Offline Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Roboto:wght@400;700&family=Indie+Flower&family=Patrick+Hand&family=Merriweather:wght@400;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#ffb3c6">
+</head>
+<body>
+
+<header>
+  <span id="site-title">📚 Ailab Library ✨</span>
+  <div id="header-buttons">
+    <button id="home-btn" style="display:none;" title="Back to Library">🏠</button>
+    <button id="toc-btn" style="display:none;" title="Table of Contents">📖</button>
+    <div id="user-header" title="User Profile & Settings">
+      <img id="header-profile-pic" src="https://via.placeholder.com/40" alt="Profile">
+      <span id="header-username">Guest</span>
+    </div>
+  </div>
+</header>
+
+<div id="chapter-progress"></div>
+<nav>
+  <input type="text" id="search-input" placeholder="🔍 Search...">
+  <button id="random-btn">🎲 Random Story</button>
+  <button id="my-shelf-btn">🔖 My Shelf</button>
+  <button id="my-archive-btn">📦 My Archive</button>
+  <div class="filters-container">
+      <select id="genre-filter" class="filter-select">
+          <option value="">All Genres</option>
+          <option value="romance">Romance</option>
+          <option value="fantasy">Fantasy</option>
+          <option value="scifi">Sci-Fi</option>
+          <option value="mystery">Mystery</option>
+          <option value="thriller">Thriller</option>
+          <option value="comedy">Comedy</option>
+          <option value="drama">Drama</option>
+          <option value="horror">Horror</option>
+          <option value="other">Other</option>
+      </select>
+      <select id="status-filter" class="filter-select">
+          <option value="">All Statuses</option>
+          <option value="complete">Completed</option>
+          <option value="incomplete">In Progress</option>
+      </select>
+  </div>
+</nav>
+
+<main id="main-container"></main>
+
+<div id="footer-nav"></div>
+<div class="main-buttons">
+  <button id="add-story-btn" title="Add Story">＋</button>
+</div>
+<button id="dark-mode-toggle" title="Toggle Dark/Light Mode">🌙</button>
+
+<audio id="bg-music" loop></audio>
+
+<div id="user-profile-modal" class="modal-overlay">
+    <div class="modal-content">
+        <button class="modal-close-btn">✖</button>
+        <div class="user-profile-header">
+            <img id="profile-picture" src="https://via.placeholder.com/100" alt="Profile Picture">
+            <h2 id="username-display">User Name</h2>
+            <p>Favorite Genre: <span id="fav-genre-display"></span></p>
+            <p>Favorite Story: <span id="fav-story-display"></span></p>
+        </div>
+        <hr>
+        <label for="username-input">Username</label>
+        <input type="text" id="username-input" placeholder="Enter your username">
+        <label for="profile-pic-input">Profile Picture</label>
+        <input type="file" id="profile-pic-input">
+        <label for="fav-genre-select">Favorite Genre</label>
+        <select id="fav-genre-select">
+            <option value="">Select a Genre</option>
+            <option value="romance">Romance</option>
+            <option value="fantasy">Fantasy</option>
+            <option value="scifi">Sci-Fi</option>
+            <option value="mystery">Mystery</option>
+            <option value="thriller">Thriller</option>
+            <option value="comedy">Comedy</option>
+            <option value="drama">Drama</option>
+            <option value="horror">Horror</option>
+            <option value="other">Other</option>
+        </select>
+        <label for="fav-story-select">Favorite Story</label>
+        <select id="fav-story-select"></select>
+        <button id="save-profile-btn" class="modal-menu-btn">Save Profile</button>
+        <hr>
+        <button id="my-stats-btn" class="modal-menu-btn">📊 My Stats</button>
+        <button id="profile-settings-btn" class="modal-menu-btn" title="Open Settings">⚙️ Settings</button>
+    </div>
+</div>
+
+<div id="story-form" class="modal-overlay">
+  <div class="modal-content">
+    <button class="modal-close-btn" id="close-form-btn">✖</button>
+    <h2 id="form-title">Add Story</h2>
+    <input type="hidden" id="story-edit-id">
+    <input type="text" id="story-title" placeholder="Story Title">
+    <select id="story-genre-select">
+        <option value="">Select a Genre</option>
+        <option value="romance">Romance</option>
+        <option value="fantasy">Fantasy</option>
+        <option value="scifi">Sci-Fi</option>
+        <option value="mystery">Mystery</option>
+        <option value="thriller">Thriller</option>
+        <option value="comedy">Comedy</option>
+        <option value="drama">Drama</option>
+        <option value="horror">Horror</option>
+        <option value="other">Other</option>
+    </select>
+    <input type="text" id="story-author" placeholder="Author Name">
+    <input type="text" id="story-summary" placeholder="Synopsis">
+    <label for="story-tags-input">Tags (e.g., epic, adventure, medieval)</label>
+    <div id="tags-input-container">
+        <input type="text" id="story-tags-input" placeholder="Add a tag">
+        <button id="add-tag-btn">Add</button>
+    </div>
+    <div id="tags-display" class="tags-display"></div>
+    <label for="story-cover">Book Cover Image</label>
+    <input type="file" id="story-cover">
+    <div style="display: flex; align-items: center; gap: 10px;">
+        <label for="story-status-complete">Mark as Complete?</label>
+        <input type="checkbox" id="story-status-complete" style="width: 20px;">
+    </div>
+    <div id="chapter-form-section">
+      <h3>Add Chapters</h3>
+      <input type="hidden" id="chapter-edit-index">
+      <input type="text" id="chapter-title" placeholder="Chapter Title">
+      <textarea id="chapter-content" placeholder="Chapter Content"></textarea>
+      <div style="display: flex; gap: 5px; margin-top: 5px;">
+        <button id="add-chapter-btn" style="flex-grow: 1;">Add Chapter</button>
+        <label for="chapter-import-file" style="width: auto;">
+            <button id="chapter-import-btn" style="width: auto;">Import from File</button>
+            <input type="file" id="chapter-import-file" style="display: none;">
+        </label>
+      </div>
+      <div id="chapter-list"></div>
+    </div>
+    <button id="save-story-btn">Save Story</button>
+  </div>
+</div>
+
+<div id="story-info-modal" class="modal-overlay">
+    <div class="modal-content">
+        <button class="modal-close-btn">✖</button>
+        <img id="story-info-cover" style="width: 100%; border-radius: 10px; margin-bottom: 10px;">
+        <h2 id="story-info-title"></h2>
+        <p><strong>Author:</strong> <span id="story-info-author"></span></p>
+        <p><strong>Genre:</strong> <span id="story-info-genre"></span></p>
+        <p><strong>Chapters:</strong> <span id="story-info-chapters"></span></p>
+        <p><strong>Status:</strong> <span id="story-info-status"></span></p>
+        <p id="estimated-reading-time"></p>
+        <p><strong>Summary:</strong></p>
+        <p id="story-info-summary"></p>
+        <button id="read-btn">Read Story</button>
+    </div>
+</div>
+
+<div id="table-of-contents-modal" class="modal-overlay">
+    <div class="modal-content">
+        <button class="modal-close-btn">✖</button>
+        <h2>Table of Contents</h2>
+        <ul id="toc-list"></ul>
+    </div>
+</div>
+
+<div id="settings-modal" class="modal-overlay">
+  <div class="modal-content">
+    <button class="modal-close-btn">✖</button>
+    <h2>⚙️ Settings</h2>
+    <h3>Font Size</h3>
+    <input type="range" id="font-size-slider" min="12" max="24" value="16">
+    <span id="font-size-display">16px</span>
+    <h3>Font Family</h3>
+    <select id="font-family-select">
+      <option value="'Roboto', sans-serif">Roboto (Default)</option>
+      <option value="'Merriweather', serif">Merriweather (Book Style)</option>
+      <option value="'Playfair Display', serif">Playfair Display</option>
+      <option value="'Indie Flower', cursive">Indie Flower</option>
+      <option value="'Patrick Hand', cursive">Patrick Hand</option>
+    </select>
+    <h3>Reading Theme</h3>
+    <select id="reading-theme-select">
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+        <option value="sepia">Sepia</option>
+        <option value="midnight">Midnight</option>
+    </select>
+    <h3>Music</h3>
+    <select id="music-select">
+      <option value="https://archive.org/download/short-lullaby/Short%20Lullaby.mp3">Short Lullaby</option>
+      <option value="https://archive.org/download/a-gentle-lullaby/A%20Gentle%20Lullaby.mp3">A Gentle Lullaby</option>
+      <option value="https://archive.org/download/dreaming-of-a-lullaby/Dreaming%20of%20a%20Lullaby.mp3">A Dream of a Lullaby</option>
+    </select>
+    <button id="music-toggle-btn">▶️ Play</button>
+    <button id="fullscreen-btn">🖥️ Fullscreen</button>
+    <hr>
+    <h3>Data Management</h3>
+    <button id="export-data-btn">💾 Export My Library</button>
+    <label for="import-file-input" style="display: block; margin-top: 10px;">
+        <button id="import-data-btn" style="width: auto;">📂 Import Library</button>
+        <input type="file" id="import-file-input" style="display: none;">
+    </label>
+    <hr>
+  </div>
+</div>
+
+<div id="my-stats-modal" class="modal-overlay">
+    <div class="modal-content">
+        <button class="modal-close-btn">✖</button>
+        <h2>📊 My Reading Stats</h2>
+        <div id="stats-content">
+            <p>Total Stories: <span id="total-stories"></span></p>
+            <p>Total Chapters: <span id="total-chapters"></span></p>
+            <p>Total Words Read: <span id="total-words"></span></p>
+            <p>Completed Stories: <span id="completed-stories"></span></p>
+            <p>Average Rating: <span id="average-rating"></span></p>
+            <h3>Badges Earned</h3>
+            <div id="badges-container" style="display: flex; flex-wrap: wrap;"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/dexie@3.2.3/dist/dexie.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.14.0/Sortable.min.js"></script>
+<script>
+/* ===========================
+   Dexie (IndexedDB) Setup
+   =========================== */
+const db = new Dexie("AilabLibraryDB");
+db.version(1).stores({
+  // stories store: id is primary key (auto-increment)
+  stories: "++id,title,author,genre,status,onShelf,archived",
+  // notes keyed by a string key like "storyId-chapterIndex"
+  notes: "key,storyId,chapterIndex,note",
+  // ratings keyed by storyId
+  ratings: "storyId,rating",
+  // single user record stored with id = 1
+  user: "id,username,profilePic,favGenre,favStory,badges",
+  // reading progress (storyId -> progress%)
+  progress: "storyId,progress",
+  // lastRead stored with id = 1 (single record)
+  lastRead: "id,storyId,chapterIndex"
+});
+
+/* ===========================
+   In-memory state (mirrors DB)
+   =========================== */
+let allStories = []; // array of story objects from db.stories
+let storyNotes = {}; // { "storyId-chapterIndex": "note text", ... }
+let storyRatings = {}; // { storyId: rating, ... }
+let readingProgress = {}; // { storyId: progressPercent, ... }
+let lastRead = null; // { storyId, chapterIndex } or null
+let userProfile = {
+  id: 1,
+  username: 'Guest',
+  profilePic: 'https://via.placeholder.com/100',
+  favGenre: '',
+  favStory: '',
+  badges: []
+};
+let currentStory = null;
+let currentChapterIndex = 0;
+
+const WORD_COUNT_PER_MINUTE = 250;
+
+/* ===========================
+   DOM references (original)
+   =========================== */
+const siteTitle = document.getElementById('site-title');
+const mainContainer = document.getElementById('main-container');
+const homeBtn = document.getElementById('home-btn');
+const tocBtn = document.getElementById('toc-btn');
+const searchInput = document.getElementById('search-input');
+const randomBtn = document.getElementById('random-btn');
+const myShelfBtn = document.getElementById('my-shelf-btn');
+const myArchiveBtn = document.getElementById('my-archive-btn');
+const genreFilter = document.getElementById('genre-filter');
+const statusFilter = document.getElementById('status-filter');
+const darkToggle = document.getElementById('dark-mode-toggle');
+const addStoryBtn = document.getElementById('add-story-btn');
+const storyForm = document.getElementById('story-form');
+const closeFormBtn = document.getElementById('close-form-btn');
+const saveStoryBtn = document.getElementById('save-story-btn');
+const storyTitleInput = document.getElementById('story-title');
+const storyGenreSelect = document.getElementById('story-genre-select');
+const storyAuthorInput = document.getElementById('story-author');
+const storySummaryInput = document.getElementById('story-summary');
+const storyTagsInput = document.getElementById('story-tags-input');
+const addTagBtn = document.getElementById('add-tag-btn');
+const tagsDisplayDiv = document.getElementById('tags-display');
+const storyCoverInput = document.getElementById('story-cover');
+const storyStatusCompleteInput = document.getElementById('story-status-complete');
+const chapterTitleInput = document.getElementById('chapter-title');
+const chapterContentInput = document.getElementById('chapter-content');
+const addChapterBtn = document.getElementById('add-chapter-btn');
+const chapterListDiv = document.getElementById('chapter-list');
+const chapterImportFile = document.getElementById('chapter-import-file');
+const chapterImportBtn = document.getElementById('chapter-import-btn');
+const footerNav = document.getElementById('footer-nav');
+const settingsModal = document.getElementById('settings-modal');
+const fontSizeSlider = document.getElementById('font-size-slider');
+const fontSizeDisplay = document.getElementById('font-size-display');
+const fontFamilySelect = document.getElementById('font-family-select');
+const readingThemeSelect = document.getElementById('reading-theme-select');
+const musicSelect = document.getElementById('music-select');
+const musicToggleBtn = document.getElementById('music-toggle-btn');
+const bgMusic = document.getElementById('bg-music');
+const fullscreenBtn = document.getElementById('fullscreen-btn');
+const storyInfoModal = document.getElementById('story-info-modal');
+const storyInfoCover = document.getElementById('story-info-cover');
+const storyInfoTitle = document.getElementById('story-info-title');
+const storyInfoAuthor = document.getElementById('story-info-author');
+const storyInfoGenre = document.getElementById('story-info-genre');
+const storyInfoChapters = document.getElementById('story-info-chapters');
+const storyInfoStatus = document.getElementById('story-info-status');
+const storyInfoSummary = document.getElementById('story-info-summary');
+const estimatedReadingTime = document.getElementById('estimated-reading-time');
+const readBtn = document.getElementById('read-btn');
+const tocModal = document.getElementById('table-of-contents-modal');
+const tocList = document.getElementById('toc-list');
+const exportDataBtn = document.getElementById('export-data-btn');
+const importDataBtn = document.getElementById('import-data-btn');
+const importFileInput = document.getElementById('import-file-input');
+const userProfileBtn = document.getElementById('user-header'); // replaced by header div
+const userProfileModal = document.getElementById('user-profile-modal');
+const profileSettingsBtn = document.getElementById('profile-settings-btn');
+const chapterProgress = document.getElementById('chapter-progress');
+const usernameInput = document.getElementById('username-input');
+const profilePicInput = document.getElementById('profile-pic-input');
+const favGenreSelect = document.getElementById('fav-genre-select');
+const favStorySelect = document.getElementById('fav-story-select');
+const saveProfileBtn = document.getElementById('save-profile-btn');
+const usernameDisplay = document.getElementById('username-display');
+const profilePictureDisplay = document.getElementById('profile-picture');
+const favGenreDisplay = document.getElementById('fav-genre-display');
+const favStoryDisplay = document.getElementById('fav-story-display');
+const myStatsBtn = document.getElementById('my-stats-btn');
+const statsModal = document.getElementById('my-stats-modal');
+const totalStoriesEl = document.getElementById('total-stories');
+const totalChaptersEl = document.getElementById('total-chapters');
+const totalWordsEl = document.getElementById('total-words');
+const completedStoriesEl = document.getElementById('completed-stories');
+const averageRatingEl = document.getElementById('average-rating');
+const badgesContainer = document.getElementById('badges-container');
+const headerProfilePic = document.getElementById('header-profile-pic');
+const headerUsername = document.getElementById('header-username');
+
+/* ===========================
+   DB <-> Memory sync helpers
+   =========================== */
+
+async function loadAllFromDB() {
+  // load stories
+  allStories = await db.stories.toArray();
+  // load notes as object map
+  const notesArr = await db.notes.toArray();
+  storyNotes = {};
+  for (const n of notesArr) {
+    storyNotes[n.key] = n.note;
+  }
+  // load ratings
+  const ratingsArr = await db.ratings.toArray();
+  storyRatings = {};
+  for (const r of ratingsArr) {
+    storyRatings[r.storyId] = r.rating;
+  }
+  // load progress
+  const progressArr = await db.progress.toArray();
+  readingProgress = {};
+  for (const p of progressArr) {
+    readingProgress[p.storyId] = p.progress;
+  }
+  // load user
+  const u = await db.user.get(1);
+  if (u) userProfile = u;
+  // load lastRead
+  const lr = await db.lastRead.get(1);
+  lastRead = lr || null;
+}
+
+async function persistNote(key, storyId, chapterIndex, noteText) {
+  if (!noteText) {
+    // delete if empty
+    try { await db.notes.delete(key); } catch(e) {}
+    delete storyNotes[key];
+    return;
+  }
+  await db.notes.put({ key, storyId, chapterIndex, note: noteText });
+  storyNotes[key] = noteText;
+}
+
+async function persistRating(storyId, rating) {
+  if (rating == null) {
+    await db.ratings.delete(storyId).catch(()=>{});
+    delete storyRatings[storyId];
+    return;
+  }
+  await db.ratings.put({ storyId, rating });
+  storyRatings[storyId] = rating;
+}
+
+async function persistProgress(storyId, progress) {
+  await db.progress.put({ storyId, progress });
+  readingProgress[storyId] = progress;
+}
+
+async function persistLastRead(storyId, chapterIndex) {
+  await db.lastRead.put({ id: 1, storyId, chapterIndex });
+  lastRead = { storyId, chapterIndex };
+}
+
+async function persistUserProfile(profile) {
+  profile.id = 1; // ensure id=1
+  await db.user.put(profile);
+  userProfile = profile;
+}
+
+/* ===========================
+   Utility / Small helpers
+   =========================== */
+
+function calculateReadingTime(story) {
+  const totalWords = story.chapters.reduce((sum, chap) => sum + (chap.content.split(/\s+/).length), 0);
+  const readingTimeInMinutes = Math.round(totalWords / WORD_COUNT_PER_MINUTE);
+  if (readingTimeInMinutes < 60) {
+    return `${readingTimeInMinutes} min read`;
+  } else {
+    const hours = Math.floor(readingTimeInMinutes / 60);
+    const minutes = readingTimeInMinutes % 60;
+    return `${hours} hr ${minutes} min read`;
+  }
+}
+
+function toggleLibraryView(show) {
+  document.querySelector('nav').style.display = show ? 'flex' : 'none';
+  document.querySelector('.main-buttons').style.display = show ? 'flex' : 'none';
+  homeBtn.style.display = show ? 'none' : 'block';
+  tocBtn.style.display = show ? 'none' : 'block';
+  chapterProgress.style.display = show ? 'none' : 'block';
+}
+
+/* ===========================
+   Rendering: Story list & cards
+   =========================== */
+
+function renderStorySelection(filter = "", shelfFilter = false, archiveFilter = false) {
+  toggleLibraryView(true);
+  siteTitle.innerHTML = '📚 Ailab Library ✨';
+  mainContainer.innerHTML = '';
+  footerNav.textContent = '';
+
+  // clone current allStories for filtering
+  let storiesToRender = [...allStories];
+
+  // shelf / archive filters
+  if (shelfFilter) {
+    storiesToRender = storiesToRender.filter(s => s.onShelf && !s.archived);
+    myShelfBtn.style.backgroundColor = 'var(--text)';
+  } else {
+    myShelfBtn.style.backgroundColor = 'var(--primary)';
+  }
+  if (archiveFilter) {
+    storiesToRender = storiesToRender.filter(s => s.archived);
+    myArchiveBtn.style.backgroundColor = 'var(--text)';
+  } else {
+    myArchiveBtn.style.backgroundColor = 'var(--primary)';
+  }
+
+  // genre/status filters
+  const selectedGenre = genreFilter.value;
+  if (selectedGenre) storiesToRender = storiesToRender.filter(s => s.genre === selectedGenre);
+  const selectedStatus = statusFilter.value;
+  if (selectedStatus) storiesToRender = storiesToRender.filter(s => s.status === selectedStatus);
+
+  // search filter
+  if (filter) {
+    const searchTerm = filter.toLowerCase();
+    storiesToRender = storiesToRender.filter(s =>
+      (s.title && s.title.toLowerCase().includes(searchTerm)) ||
+      (s.author && s.author.toLowerCase().includes(searchTerm)) ||
+      (s.chapters && s.chapters.some(chap => (chap.title && chap.title.toLowerCase().includes(searchTerm)) || (chap.content && chap.content.toLowerCase().includes(searchTerm)))) ||
+      (s.tags && s.tags.some(tag => tag.toLowerCase().includes(searchTerm)))
+    );
+  }
+
+  // build story-list container
+  const storyList = document.createElement('div');
+  storyList.className = 'story-list';
+
+  storiesToRender.forEach((story) => {
+    const card = document.createElement('div');
+    card.className = 'story-card';
+    card.dataset.id = story.id;
+
+    const shelfBtnText = story.onShelf ? '⭐' : '🔖';
+    const archiveBtnText = story.archived ? '📥' : '📦';
+    const statusIconHtml = story.status === 'complete' ? '<span class="status-icon" title="Completed">✅</span>' : '';
+
+    const currentRating = storyRatings[story.id] || 0;
+    const ratingHtml = `
+      <div class="rating-stars" data-id="${story.id}">
+        ${[1,2,3,4,5].map(i => `<span class="${i <= currentRating ? 'star-filled' : ''}" data-value="${i}">⭐</span>`).join('')}
+      </div>
+    `;
+
+    const progress = readingProgress[story.id] || 0;
+    const progressHtml = `<div class="progress-container"><div class="progress-bar" style="width: ${progress}%;"></div></div>`;
+
+    const tagsHtml = (story.tags && story.tags.length>0) ? `<div class="tags-container">${story.tags.map(tag=>`<span>#${tag}</span>`).join('')}</div>` : '';
+
+    card.innerHTML = `
+      <button class="delete-btn" title="Delete Story">✖</button>
+      <button class="edit-btn" title="Edit Story">✏️</button>
+      <button class="shelf-btn" title="Add to Shelf">${shelfBtnText}</button>
+      <button class="export-story-btn" title="Export Story">💾</button>
+      <button class="archive-btn" title="${archiveBtnText}">${archiveBtnText}</button>
+      ${statusIconHtml}
+      <img src="${story.cover || 'https://via.placeholder.com/400x200?text=Cover'}" alt="${story.title}">
+      <h2>${story.title}</h2>
+      ${tagsHtml}
+      ${ratingHtml}
+      ${progressHtml}
+      ${(lastRead && lastRead.storyId === story.id) ? `<button class="continue-reading-btn" data-id="${story.id}">Continue Reading</button>` : ''}
+    `;
+
+    // Card click - open story info
+    card.addEventListener('click', (e) => {
+      if (e.target.tagName === 'BUTTON' || e.target.closest('.rating-stars')) return;
+      openStoryInfo(story);
+    });
+
+    // Delete
+    card.querySelector('.delete-btn').addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (confirm(`Are you sure you want to delete "${story.title}"?`)) {
+        await db.stories.delete(story.id);
+        // also remove related notes, ratings, progress
+        await db.notes.where('key').startsWith(`${story.id}-`).delete();
+        await db.ratings.delete(story.id).catch(()=>{});
+        await db.progress.where('storyId').equals(story.id).delete();
+        allStories = allStories.filter(s => s.id !== story.id);
+        await loadAllFromDB(); // refresh memory
+        renderStorySelection(searchInput.value, myShelfBtn.dataset.active === 'true', myArchiveBtn.dataset.active === 'true');
+      }
+    });
+
+    // Edit
+    card.querySelector('.edit-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openStoryFormById(story.id);
+    });
+
+    // Shelf toggle
+    card.querySelector('.shelf-btn').addEventListener('click', async (e) => {
+      e.stopPropagation();
+      story.onShelf = !story.onShelf;
+      await db.stories.put(story);
+      await loadAllFromDB();
+      renderStorySelection(searchInput.value, myShelfBtn.dataset.active === 'true', myArchiveBtn.dataset.active === 'true');
+    });
+
+    // Export
+    card.querySelector('.export-story-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      exportStory(story);
+    });
+
+    // Archive toggle
+    card.querySelector('.archive-btn').addEventListener('click', async (e) => {
+      e.stopPropagation();
+      story.archived = !story.archived;
+      await db.stories.put(story);
+      await loadAllFromDB();
+      renderStorySelection(searchInput.value, myShelfBtn.dataset.active === 'true', myArchiveBtn.dataset.active === 'true');
+    });
+
+    // Continue reading button if present
+    const contBtn = card.querySelector('.continue-reading-btn');
+    if (contBtn) {
+      contBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        currentStory = story;
+        currentChapterIndex = lastRead.chapterIndex;
+        renderChapter();
+      });
+    }
+
+    // Rating clicks
+    const ratingDiv = card.querySelector('.rating-stars');
+    ratingDiv.addEventListener('click', async (e) => {
+      const star = e.target;
+      const value = parseInt(star.dataset.value);
+      if (!isNaN(value)) {
+        await persistRating(story.id, value);
+        renderStorySelection(searchInput.value, myShelfBtn.dataset.active === 'true', myArchiveBtn.dataset.active === 'true');
+      }
+    });
+
+    storyList.appendChild(card);
+  });
+
+  mainContainer.appendChild(storyList);
+}
+
+/* ===========================
+   Story Info / Reading
+   =========================== */
+
+function openStoryInfo(story) {
+  storyInfoCover.src = story.cover || 'https://via.placeholder.com/400x200?text=Cover';
+  storyInfoTitle.textContent = story.title;
+  storyInfoAuthor.textContent = story.author;
+  storyInfoGenre.textContent = story.genre;
+  storyInfoChapters.textContent = story.chapters ? story.chapters.length : 0;
+  storyInfoStatus.textContent = story.status ? (story.status.charAt(0).toUpperCase() + story.status.slice(1)) : 'N/A';
+  storyInfoSummary.textContent = story.summary;
+  estimatedReadingTime.textContent = `Estimated reading time: ${calculateReadingTime(story)}`;
+
+  readBtn.onclick = () => {
+    currentStory = story;
+    currentChapterIndex = 0;
+    renderChapter();
+    closeModal(storyInfoModal);
+  };
+
+  openModal(storyInfoModal);
+}
+
+function renderChapter() {
+  if (!currentStory) return;
+  toggleLibraryView(false);
+  siteTitle.textContent = currentStory.title;
+  const chapter = currentStory.chapters[currentChapterIndex];
+  const storyId = currentStory.id;
+  const chapterKey = `${storyId}-${currentChapterIndex}`;
+  const currentNote = storyNotes[chapterKey] || '';
+  const currentRating = storyRatings[storyId] || 0;
+
+  // update progress in memory & DB
+  const progressPercent = ((currentChapterIndex + 1) / currentStory.chapters.length) * 100;
+  persistProgress(storyId, progressPercent);
+
+  const notesAndRatingHtml = `
+    <hr>
+    <div class="notes-container">
+      <h3>Notes</h3>
+      <textarea id="chapter-notes" placeholder="Write your notes here...">${currentNote}</textarea>
+    </div>
+    <div class="rating-container">
+      <h3>Rate this Story</h3>
+      <div id="story-rating" class="rating-stars">
+        ${[1,2,3,4,5].map(i => `<span class="${i <= currentRating ? 'star-filled' : ''}" data-value="${i}">⭐</span>`).join('')}
+      </div>
+    </div>
+  `;
+
+  const completionButtonHtml = (currentChapterIndex === currentStory.chapters.length - 1 && currentStory.status !== 'complete')
+    ? `<button id="mark-complete-btn">Mark as Complete</button>`
+    : '';
+
+  const navButtonsHtml = `
+    <div class="chapter-nav-buttons">
+      ${currentChapterIndex > 0 ? `<button id="prev-btn">⬅ Previous</button>` : ''}
+      <button id="tts-btn">🔊 Read Aloud</button>
+      ${currentChapterIndex < currentStory.chapters.length - 1 ? `<button id="next-btn">Next ➡</button>` : ''}
+    </div>
+  `;
+
+  mainContainer.innerHTML = `<div class="chapter-content reading-theme"><h2>${chapter.title}</h2><p>${chapter.content}</p>${notesAndRatingHtml}${completionButtonHtml}${navButtonsHtml}</div>`;
+  footerNav.textContent = `Chapter ${currentChapterIndex + 1} of ${currentStory.chapters.length}`;
+
+  window.scrollTo(0, 0);
+
+  // persist lastRead record
+  persistLastRead(currentStory.id, currentChapterIndex);
+
+  // notes handling
+  const notesTextArea = document.getElementById('chapter-notes');
+  notesTextArea.addEventListener('input', async (e) => {
+    await persistNote(`${storyId}-${currentChapterIndex}`, storyId, currentChapterIndex, e.target.value);
+  });
+
+  // rating handling
+  document.getElementById('story-rating').addEventListener('click', async (e) => {
+    const value = e.target.dataset.value;
+    if (value) {
+      await persistRating(storyId, parseInt(value));
+      renderChapter();
+    }
+  });
+
+  // TTS
+  document.getElementById('tts-btn').addEventListener('click', () => {
+    const text = chapter.content;
+    const utterance = new SpeechSynthesisUtterance(text);
+    window.speechSynthesis.cancel(); // stop previous
+    window.speechSynthesis.speak(utterance);
+  });
+
+  // Mark complete
+  const markCompleteBtn = document.getElementById('mark-complete-btn');
+  if (markCompleteBtn) {
+    markCompleteBtn.addEventListener('click', async () => {
+      currentStory.status = 'complete';
+      await db.stories.put(currentStory);
+      await persistProgress(currentStory.id, 100);
+      awardBadges(currentStory);
+      alert(`Congratulations! You've completed "${currentStory.title}"!`);
+      renderChapter();
+    });
+  }
+
+  // Prev/Next
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  if (prevBtn) prevBtn.addEventListener('click', () => {
+    if (currentChapterIndex > 0) {
+      currentChapterIndex--;
+      renderChapter();
+    }
+  });
+  if (nextBtn) nextBtn.addEventListener('click', () => {
+    if (currentChapterIndex < currentStory.chapters.length - 1) {
+      currentChapterIndex++;
+      renderChapter();
+    }
+  });
+}
+
+/* ===========================
+   Progress bar updater (scroll)
+   =========================== */
+function updateReadingProgress() {
+  const chapterContent = document.querySelector('.chapter-content');
+  if (!chapterContent) {
+    chapterProgress.style.width = '0%';
+    return;
+  }
+  const scrollHeight = chapterContent.scrollHeight;
+  const clientHeight = chapterContent.clientHeight;
+  const scrollTop = window.scrollY;
+
+  if (scrollHeight > clientHeight) {
+    const progress = (scrollTop / (scrollHeight - clientHeight)) * 100;
+    chapterProgress.style.width = `${Math.min(100, progress)}%`;
+  } else {
+    chapterProgress.style.width = '100%';
+  }
+}
+window.addEventListener('scroll', updateReadingProgress);
+
+/* ===========================
+   Badges, Stats, Awards
+   =========================== */
+function awardBadges(story) {
+  // first complete
+  if (!userProfile.badges.includes('first-complete')) {
+    userProfile.badges.push('first-complete');
+    alert("Badge Unlocked: First Story Complete! 🎉");
+  }
+  const completedCount = allStories.filter(s => s.status === 'complete').length;
+  if (completedCount >= 5 && !userProfile.badges.includes('five-stories')) {
+    userProfile.badges.push('five-stories');
+    alert("Badge Unlocked: Master Reader! (5 stories complete) 🏅");
+  }
+  persistUserProfile(userProfile);
+}
+
+function renderMyStats() {
+  const totalStories = allStories.length;
+  const completedStories = allStories.filter(s => s.status === 'complete').length;
+  const totalChapters = allStories.reduce((sum, s) => sum + (s.chapters ? s.chapters.length : 0), 0);
+  const totalWords = allStories.reduce((sum, s) => sum + (s.chapters ? s.chapters.reduce((ws, c) => ws + c.content.split(/\s+/).length, 0) : 0), 0);
+  const totalRatings = Object.values(storyRatings).reduce((sum, r) => sum + r, 0);
+  const averageRating = totalRatings > 0 ? (totalRatings / Object.keys(storyRatings).length).toFixed(1) : 'N/A';
+
+  totalStoriesEl.textContent = totalStories;
+  totalChaptersEl.textContent = totalChapters;
+  totalWordsEl.textContent = totalWords.toLocaleString();
+  completedStoriesEl.textContent = completedStories;
+  averageRatingEl.textContent = averageRating;
+
+  const badgeIcons = { 'first-complete': '🎉', 'five-stories': '🏅' };
+  badgesContainer.innerHTML = userProfile.badges.map(b => `<div class="badge" title="${b}">${badgeIcons[b] || '🏆'}</div>`).join('');
+}
+
+/* ===========================
+   Modal helpers (unchanged)
+   =========================== */
+function openModal(modal) {
+  document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none');
+  modal.style.display = 'flex';
+}
+function closeModal(modal) {
+  modal.style.display = 'none';
+}
+document.querySelectorAll('.modal-close-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    closeModal(btn.closest('.modal-overlay'));
+  });
+});
+document.querySelectorAll('.modal-overlay').forEach(modal => {
+  modal.addEventListener('click', (e) => {
+    if (e.target.classList.contains('modal-overlay')) closeModal(modal);
+  });
+});
+
+/* ===========================
+   Story Form handling (Add / Edit)
+   =========================== */
+
+let tempChapters = [];
+let tempTags = [];
+function openStoryFormById(storyId = null) {
+  openModal(storyForm);
+  if (storyId !== null && storyId !== undefined) {
+    // edit
+    const story = allStories.find(s => s.id === storyId);
+    if (!story) return alert('Story not found');
+    document.getElementById('form-title').textContent = "Edit Story";
+    document.getElementById('story-edit-id').value = storyId;
+    storyTitleInput.value = story.title || '';
+    storyGenreSelect.value = story.genre || '';
+    storyAuthorInput.value = story.author || '';
+    storySummaryInput.value = story.summary || '';
+    storyStatusCompleteInput.checked = story.status === 'complete';
+    // hide file input unless user wants to replace
+    storyCoverInput.style.display = 'none';
+    tempChapters = JSON.parse(JSON.stringify(story.chapters || []));
+    tempTags = [...(story.tags || [])];
+  } else {
+    document.getElementById('form-title').textContent = "Add Story";
+    document.getElementById('story-edit-id').value = '';
+    storyTitleInput.value = '';
+    storyGenreSelect.value = '';
+    storyAuthorInput.value = '';
+    storySummaryInput.value = '';
+    storyCoverInput.value = '';
+    storyCoverInput.style.display = 'block';
+    storyStatusCompleteInput.checked = false;
+    tempChapters = [];
+    tempTags = [];
+  }
+  chapterTitleInput.value = '';
+  chapterContentInput.value = '';
+  document.getElementById('chapter-edit-index').value = '';
+  renderChapterList();
+  renderTagList();
+}
+
+function renderChapterList() {
+  chapterListDiv.innerHTML = tempChapters.map((c,i) => `
+    <div data-id="${i}" draggable="true">
+      <span>${i+1}. ${c.title}</span>
+      <span>
+        <button class="edit-chapter-btn" data-index="${i}">✏️</button>
+        <button class="delete-chapter-btn" data-index="${i}">✖</button>
+      </span>
+    </div>
+  `).join('');
+  // Sortable
+  new Sortable(chapterListDiv, {
+    animation: 150,
+    onEnd: (evt) => {
+      const oldIndex = evt.oldIndex;
+      const newIndex = evt.newIndex;
+      const movedItem = tempChapters.splice(oldIndex,1)[0];
+      tempChapters.splice(newIndex,0,movedItem);
+      renderChapterList();
+    }
+  });
+}
+
+function renderTagList() {
+  tagsDisplayDiv.innerHTML = tempTags.map((tag,i) => `<span>#${tag}<button class="delete-tag-btn" data-index="${i}">✖</button></span>`).join('');
+}
+
+/* event listeners for chapter/tag form */
+addChapterBtn.addEventListener('click', () => {
+  const t = chapterTitleInput.value.trim();
+  const c = chapterContentInput.value.trim();
+  const editIndex = document.getElementById('chapter-edit-index').value;
+  if (!t || !c) return alert('Chapter title/content required');
+  if (editIndex !== '') {
+    tempChapters[editIndex] = { title: t, content: c };
+    document.getElementById('chapter-edit-index').value = '';
+    addChapterBtn.textContent = 'Add Chapter';
+  } else {
+    tempChapters.push({ title: t, content: c });
+  }
+  chapterTitleInput.value = '';
+  chapterContentInput.value = '';
+  renderChapterList();
+});
+
+chapterListDiv.addEventListener('click', (e) => {
+  if (e.target.classList.contains('delete-chapter-btn')) {
+    const idx = parseInt(e.target.dataset.index);
+    tempChapters.splice(idx,1);
+    renderChapterList();
+  } else if (e.target.classList.contains('edit-chapter-btn')) {
+    const idx = parseInt(e.target.dataset.index);
+    const ch = tempChapters[idx];
+    chapterTitleInput.value = ch.title;
+    chapterContentInput.value = ch.content;
+    document.getElementById('chapter-edit-index').value = idx;
+    addChapterBtn.textContent = 'Save Changes';
+    chapterTitleInput.focus();
+  }
+});
+
+addTagBtn.addEventListener('click', () => {
+  const tag = storyTagsInput.value.trim().toLowerCase();
+  if (tag && !tempTags.includes(tag)) {
+    tempTags.push(tag);
+    storyTagsInput.value = '';
+    renderTagList();
+  }
+});
+storyTagsInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); addTagBtn.click(); }
+});
+tagsDisplayDiv.addEventListener('click', (e) => {
+  if (e.target.classList.contains('delete-tag-btn')) {
+    const idx = parseInt(e.target.dataset.index);
+    tempTags.splice(idx,1);
+    renderTagList();
+  }
+});
+
+/* import chapters from file (keeps original logic) */
+chapterImportBtn.addEventListener('click', ()=> chapterImportFile.click());
+chapterImportFile.addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const content = ev.target.result;
+    const lines = content.split(/\r?\n/);
+    const chapters = [];
+    let currentChapter = { title: '', content: '' };
+    lines.forEach(line => {
+      if (line.trim().match(/^chapter\s+\d+|chapter\s+[ivxlc]+|chapter\s+[a-z]/i)) {
+        if (currentChapter.content) chapters.push(currentChapter);
+        currentChapter = { title: line.trim(), content: '' };
+      } else {
+        currentChapter.content += line + '\n';
+      }
+    });
+    if (currentChapter.content) chapters.push(currentChapter);
+    tempChapters.push(...chapters);
+    renderChapterList();
+    alert(`${chapters.length} chapter(s) imported from file!`);
+  };
+  reader.readAsText(file);
+});
+
+/* ===========================
+   Save Story (Add/Edit)
+   =========================== */
+saveStoryBtn.addEventListener('click', async () => {
+  const t = storyTitleInput.value.trim();
+  const g = storyGenreSelect.value;
+  const a = storyAuthorInput.value.trim();
+  const s = storySummaryInput.value.trim();
+  const storyEditId = document.getElementById('story-edit-id').value;
+  const coverFile = storyCoverInput.files[0];
+  const statusComplete = storyStatusCompleteInput.checked ? 'complete' : 'incomplete';
+
+  if (!t || !g || !a || !s || tempChapters.length === 0) return alert('Fill all fields and add chapters');
+  if (!storyEditId && !coverFile) return alert('Please upload a book cover.');
+
+  // helper to persist story object
+  const saveStoryObj = async (coverUrl) => {
+    const storyObj = {
+      title: t,
+      genre: g,
+      author: a,
+      summary: s,
+      tags: tempTags,
+      cover: coverUrl,
+      chapters: tempChapters,
+      status: statusComplete,
+      onShelf: (storyEditId ? (allStories.find(s=>s.id==storyEditId).onShelf || false) : false),
+      archived: (storyEditId ? (allStories.find(s=>s.id==storyEditId).archived || false) : false)
+    };
+    if (storyEditId !== '') {
+      // keep same id
+      storyObj.id = parseInt(storyEditId);
+      await db.stories.put(storyObj);
+    } else {
+      await db.stories.add(storyObj);
+    }
+    // refresh memory
+    await loadAllFromDB();
+    closeModal(storyForm);
+    renderStorySelection();
+  };
+
+  if (storyEditId !== '' && !coverFile) {
+    const existing = allStories.find(s => s.id == storyEditId);
+    await saveStoryObj(existing.cover);
+  } else if (coverFile) {
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      await saveStoryObj(e.target.result);
+    };
+    reader.readAsDataURL(coverFile);
+  }
+});
+
+/* ===========================
+   Settings / Profile Save
+   =========================== */
+
+saveProfileBtn.addEventListener('click', async () => {
+  userProfile.username = usernameInput.value || 'Guest';
+  userProfile.favGenre = favGenreSelect.value;
+  userProfile.favStory = favStorySelect.value;
+
+  const file = profilePicInput.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      userProfile.profilePic = e.target.result;
+      await persistUserProfile(userProfile);
+      updateUserProfileDisplay();
+      closeModal(userProfileModal);
+    };
+    reader.readAsDataURL(file);
+  } else {
+    await persistUserProfile(userProfile);
+    updateUserProfileDisplay();
+    closeModal(userProfileModal);
+  }
+});
+
+/* also allow clicking the header area to open profile */
+userProfileBtn.addEventListener('click', () => {
+  // populate select options for favorite story
+  favStorySelect.innerHTML = '<option value="">Select a Story</option>' + allStories.map(s => `<option value="${s.id}">${s.title}</option>`).join('');
+  usernameInput.value = userProfile.username;
+  favGenreSelect.value = userProfile.favGenre;
+  favStorySelect.value = userProfile.favStory;
+  updateUserProfileDisplay();
+  openModal(userProfileModal);
+});
+
+/* update header + profile displays */
+function updateUserProfileDisplay() {
+  usernameDisplay.textContent = userProfile.username;
+  profilePictureDisplay.src = userProfile.profilePic;
+  favGenreDisplay.textContent = userProfile.favGenre || 'N/A';
+  const favStory = allStories.find(s => s.id == userProfile.favStory);
+  favStoryDisplay.textContent = favStory ? favStory.title : 'N/A';
+  // header
+  headerProfilePic.src = userProfile.profilePic;
+  headerUsername.textContent = userProfile.username;
+}
+
+/* ===========================
+   Import / Export
+   =========================== */
+
+function exportStory(story) {
+  const dataStr = JSON.stringify(story, null, 2);
+  const blob = new Blob([dataStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${story.title}.ailab`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  alert(`"${story.title}" has been exported as a shareable file!`);
+}
+
+exportDataBtn.addEventListener('click', async () => {
+  const stories = await db.stories.toArray();
+  const dataStr = JSON.stringify(stories, null, 2);
+  const blob = new Blob([dataStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `ailab-library-backup-${new Date().toISOString().split('T')[0]}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  alert('Your library data has been exported!');
+});
+
+importDataBtn.addEventListener('click', () => {
+  importFileInput.click();
+});
+importFileInput.addEventListener('change', async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    try {
+      const importedData = JSON.parse(e.target.result);
+      if (!Array.isArray(importedData)) {
+        // assume single story object
+        await db.stories.add(importedData);
+      } else {
+        // bulk add
+        await db.stories.bulkAdd(importedData).catch(async (err) => {
+          // fallback: add one by one
+          for (const st of importedData) await db.stories.add(st).catch(()=>{});
+        });
+      }
+      await loadAllFromDB();
+      alert('Library imported successfully!');
+      renderStorySelection();
+    } catch (err) {
+      console.error('Import error', err);
+      alert('Failed to import data. The file might be corrupted or in the wrong format.');
+    }
+  };
+  reader.readAsText(file);
+});
+
+/* ===========================
+   Settings UI - font, theme, music, fullscreen
+   =========================== */
+
+fontSizeSlider.addEventListener('input', (e) => {
+  document.documentElement.style.setProperty('--font-size', `${e.target.value}px`);
+  fontSizeDisplay.textContent = `${e.target.value}px`;
+  // optionally store user setting in profile
+  userProfile.fontSize = e.target.value;
+  persistUserProfile(userProfile);
+});
+
+fontFamilySelect.addEventListener('change', (e) => {
+  document.documentElement.style.setProperty('--font-family-main', e.target.value);
+  userProfile.fontFamily = e.target.value;
+  persistUserProfile(userProfile);
+});
+
+readingThemeSelect.addEventListener('change', (e) => {
+  document.body.className = e.target.value;
+  userProfile.theme = e.target.value;
+  persistUserProfile(userProfile);
+});
+
+musicSelect.addEventListener('change', (e) => {
+  bgMusic.src = e.target.value;
+  if (!bgMusic.paused) {
+    bgMusic.play();
+    musicToggleBtn.textContent = '⏸️ Pause';
+  }
+});
+
+musicToggleBtn.addEventListener('click', () => {
+  if (bgMusic.paused) {
+    bgMusic.play();
+    musicToggleBtn.textContent = '⏸️ Pause';
+  } else {
+    bgMusic.pause();
+    musicToggleBtn.textContent = '▶️ Play';
+  }
+});
+
+fullscreenBtn.addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen();
+});
+
+/* ===========================
+   TOC, Random, Shelf, Archive buttons and filters
+   =========================== */
+
+homeBtn.addEventListener('click', () => renderStorySelection());
+searchInput.addEventListener('input', (e) => renderStorySelection(e.target.value, myShelfBtn.dataset.active === 'true', myArchiveBtn.dataset.active === 'true'));
+randomBtn.addEventListener('click', async () => {
+  if (allStories.length === 0) return alert("Please add at least one story to use the random feature!");
+  const randomStory = allStories[Math.floor(Math.random()*allStories.length)];
+  currentStory = randomStory;
+  currentChapterIndex = 0;
+  renderChapter();
+});
+myShelfBtn.addEventListener('click', () => {
+  myShelfBtn.dataset.active = myShelfBtn.dataset.active === 'true' ? 'false' : 'true';
+  myArchiveBtn.dataset.active = 'false';
+  renderStorySelection(searchInput.value, myShelfBtn.dataset.active === 'true', myArchiveBtn.dataset.active === 'true');
+});
+myArchiveBtn.addEventListener('click', () => {
+  myArchiveBtn.dataset.active = myArchiveBtn.dataset.active === 'true' ? 'false' : 'true';
+  myShelfBtn.dataset.active = 'false';
+  renderStorySelection(searchInput.value, myShelfBtn.dataset.active === 'true', myArchiveBtn.dataset.active === 'true');
+});
+genreFilter.addEventListener('change', () => renderStorySelection(searchInput.value, myShelfBtn.dataset.active === 'true', myArchiveBtn.dataset.active === 'true'));
+statusFilter.addEventListener('change', () => renderStorySelection(searchInput.value, myShelfBtn.dataset.active === 'true', myArchiveBtn.dataset.active === 'true'));
+darkToggle.addEventListener('click', () => document.body.classList.toggle('dark'));
+addStoryBtn.addEventListener('click', () => openStoryFormById());
+tocBtn.addEventListener('click', () => {
+  if (!currentStory) return;
+  tocList.innerHTML = currentStory.chapters.map((chap,i) => `<li data-index="${i}">${chap.title}</li>`).join('');
+  openModal(tocModal);
+});
+tocList.addEventListener('click', (e) => {
+  if (e.target.tagName === 'LI') {
+    currentChapterIndex = parseInt(e.target.dataset.index);
+    renderChapter();
+    closeModal(tocModal);
+  }
+});
+
+/* ===========================
+   User Profile menu shortcuts
+   =========================== */
+profileSettingsBtn.addEventListener('click', () => { closeModal(userProfileModal); openModal(settingsModal); });
+myStatsBtn.addEventListener('click', () => { closeModal(userProfileModal); renderMyStats(); openModal(statsModal); });
+
+/* ===========================
+   Initialization
+   =========================== */
+
+async function init() {
+  await loadAllFromDB();
+
+  // apply user settings if any
+  if (userProfile.fontSize) {
+    document.documentElement.style.setProperty('--font-size', `${userProfile.fontSize}px`);
+    fontSizeSlider.value = userProfile.fontSize;
+    fontSizeDisplay.textContent = `${userProfile.fontSize}px`;
+  }
+  if (userProfile.fontFamily) {
+    document.documentElement.style.setProperty('--font-family-main', userProfile.fontFamily);
+    fontFamilySelect.value = userProfile.fontFamily;
+  }
+  const savedTheme = userProfile.theme || 'light';
+  document.body.className = savedTheme;
+  readingThemeSelect.value = savedTheme;
+
+  // header/profile display
+  updateUserProfileDisplay();
+
+  // music
+  bgMusic.src = musicSelect.value;
+
+  // render list
+  renderStorySelection();
+}
+document.addEventListener('DOMContentLoaded', init);
+
+
+</script>
+</body>
+</html>

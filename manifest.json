@@ -1,0 +1,21 @@
+{
+  "name": "Ailab Library",
+  "short_name": "Ailab",
+  "description": "An offline-first reading app with a cutesy aesthetic.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fffafc",
+  "theme_color": "#ffb3c6",
+  "icons": [
+    {
+      "src": "icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
